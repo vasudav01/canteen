@@ -1,0 +1,288 @@
+/* =====================================================
+   DB POWER – CANTEEN MANAGEMENT
+   World-Class App CSS
+   Inspired by Material + SaaS UI
+   ===================================================== */
+
+/* -----------------------------
+   DESIGN TOKENS
+----------------------------- */
+:root {
+    --brand: #003366;
+    --brand-light: #e6f0fa;
+
+    --bg: #f2f4f7;
+    --surface: #ffffff;
+    --border: #e0e0e0;
+
+    --text: #1f2937;
+    --muted: #6b7280;
+
+    --success: #28a745;
+    --danger: #dc3545;
+    --warning: #f59e0b;
+    --info: #0dcaf0;
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+    --shadow-md: 0 4px 10px rgba(0,0,0,.10);
+
+    --transition: all .2s ease;
+}
+
+/* -----------------------------
+   RESET & BASE
+----------------------------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+a {
+    text-decoration: none;
+    color: var(--brand);
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+/* -----------------------------
+   APP HEADER
+----------------------------- */
+.header {
+    background: var(--surface);
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+}
+
+.header img {
+    max-height: 44px;
+}
+
+/* -----------------------------
+   TITLE BAR
+----------------------------- */
+.title {
+    background: var(--brand);
+    color: #fff;
+    padding: 12px;
+    text-align: center;
+    font-weight: 600;
+    letter-spacing: .3px;
+}
+
+/* -----------------------------
+   TABS (Today / Week / Month)
+----------------------------- */
+.tabs {
+    display: flex;
+    background: var(--brand);
+}
+
+.tabs a {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    color: #fff;
+    font-size: 14px;
+    border-right: 1px solid rgba(255,255,255,.3);
+    transition: var(--transition);
+}
+
+.tabs a:last-child {
+    border-right: none;
+}
+
+.tabs a.active {
+    background: var(--surface);
+    color: var(--brand);
+    font-weight: 600;
+}
+
+/* -----------------------------
+   TOP ACTION BAR
+----------------------------- */
+.top-bar {
+    display: flex;
+    justify-content: flex-end;
+    padding: 8px 12px;
+}
+
+.back-btn {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--brand);
+    color: var(--brand);
+    background: var(--surface);
+    transition: var(--transition);
+}
+
+.back-btn:hover {
+    background: var(--brand);
+    color: #fff;
+}
+
+/* -----------------------------
+   MEAL SUMMARY BOXES
+----------------------------- */
+.meals {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+}
+
+.meal {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    background: var(--surface);
+}
+
+.meal small {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.breakfast { background: #fff8e1; }
+.lunch     { background: #e0f2fe; }
+.dinner    { background: #e6f4ea; }
+
+/* -----------------------------
+   PAGE WRAPPER
+----------------------------- */
+.page {
+    padding: 12px;
+}
+
+/* -----------------------------
+   CARDS (Core Component)
+----------------------------- */
+.card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-md);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.qty {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 6px 0 10px;
+}
+
+/* Rows */
+.row {
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.label {
+    color: var(--muted);
+}
+
+/* -----------------------------
+   STATUS BADGES
+----------------------------- */
+.badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.approved { background: var(--success); }
+.rejected { background: var(--danger); }
+.pending  { background: var(--warning); }
+
+/* -----------------------------
+   ACTION BUTTONS
+----------------------------- */
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.btn {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    color: #fff;
+    transition: var(--transition);
+}
+
+.btn.approve { background: var(--success); }
+.btn.reject  { background: var(--danger); }
+
+.btn:hover {
+    opacity: .9;
+}
+
+/* -----------------------------
+   EMPTY STATE
+----------------------------- */
+.empty {
+    background: var(--surface);
+    padding: 16px;
+    text-align: center;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+/* -----------------------------
+   RESPONSIVE
+----------------------------- */
+@media (max-width: 640px) {
+    .meals {
+        flex-direction: column;
+    }
+
+    .tabs a {
+        font-size: 13px;
+        padding: 8px;
+    }
+}
+
+/* -----------------------------
+   DARK MODE (READY)
+----------------------------- */
+body.dark {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --border: #334155;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+}

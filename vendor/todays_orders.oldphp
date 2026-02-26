@@ -1,0 +1,194 @@
+<?php
+session_start();
+require_once "../config/db.php";
+
+if (!isset($_SESSION['user_id']) || $_SESSION['user_type'] !== 'vendor') {
+    header("Location: ../index.php");
+    exit;
+}
+
+/* FILTER TYPE */
+$type = $_GET['type'] ?? 'all'; // all / canteen / parcel
+
+$whereFilter = "";
+if ($type === 'canteen') {
+    $whereFilter = "AND eo.serving_type = 'Canteen'";
+}
+elseif ($type === 'parcel') {
+    $whereFilter = "AND eo.serving_type = 'Parcel'";
+}
+
+/* Fetch today's orders */
+$stmt = $conn->prepare("
+    SELECT eo.*, u.name AS employee_name
+    FROM employee_orders eo
+    JOIN users u ON eo.user_id = u.id
+    WHERE eo.order_date = CURDATE()
+    $whereFilter
+    ORDER BY eo.created_at ASC
+");
+
+$stmt->execute();
+$orders = $stmt->get_result();
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Today's Orders</title>
+<style>
+body { font-family: Arial; background:#f4f6f8; margin:0; }
+
+.header{
+    background:#1d2671;
+    color:#fff;
+    padding:15px;
+    text-align:center;
+    font-weight:bold;
+}
+
+.container{
+    padding:15px;
+    max-width:1100px;
+    margin:auto;
+}
+
+/* FILTER TABS */
+.tabs{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.tabs a{
+    padding:8px 14px;
+    text-decoration:none;
+    border-radius:6px;
+    font-weight:bold;
+    color:#fff;
+}
+
+.all{ background:#6c757d; }
+.canteen{ background:#28a745; }
+.parcel{ background:#fd7e14; }
+
+.active{
+    box-shadow:0 0 0 3px rgba(0,0,0,.2);
+}
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; background:#fff; }
+th, td { padding: 10px; border:1px solid #ccc; text-align:center; }
+th { background:#2c3e50; color:#fff; }
+
+a.button {
+    padding:6px 10px;
+    background:#007bff;
+    color:#fff;
+    text-decoration:none;
+    border-radius:4px;
+    font-size:12px;
+}
+
+.status { font-weight:bold; }
+
+.back{
+    display:inline-block;
+    margin-top:15px;
+    padding:6px 12px;
+    background:#2c3e50;
+    color:#fff;
+    text-decoration:none;
+    border-radius:4px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+Today's Orders · <?= date('d M Y') ?>
+</div>
+
+<div class="container">
+
+<!-- FILTER BUTTONS -->
+<div class="tabs">
+    <a href="?type=all" class="all <?= $type==='all'?'active':'' ?>">All</a>
+    <a href="?type=canteen" class="canteen <?= $type==='canteen'?'active':'' ?>">Canteen Orders</a>
+    <a href="?type=parcel" class="parcel <?= $type==='parcel'?'active':'' ?>">Parcel Orders</a>
+</div>
+
+<table>
+<tr>
+    <th>Employee</th>
+    <th>Meal</th>
+    <th>Shift</th>
+    <th>Serving</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+
+<?php if ($orders->num_rows == 0): ?>
+<tr>
+    <td colspan="6">No Orders Found</td>
+</tr>
+<?php endif; ?>
+
+<?php while ($row = $orders->fetch_assoc()) { ?>
+<tr>
+    <td><?= htmlspecialchars($row['employee_name']) ?></td>
+    <td><?= $row['meal_type'] ?></td>
+    <td><?= $row['shift'] ?></td>
+    <td><?= $row['serving_type'] ?></td>
+    <td class="status"><?= $row['status'] ?></td>
+    <td>
+<?php
+$status = $row['status'];
+$serving = $row['serving_type'];
+
+if ($status === 'Booked') {
+?>
+    <a class="button" href="update_order_status.php?id=<?= $row['id'] ?>&action=ready">
+        Mark Ready
+    </a>
+<?php
+
+} elseif ($status === 'Ready' && $serving === 'Canteen') {
+?>
+    <a class="button" href="update_order_status.php?id=<?= $row['id'] ?>&action=collected">
+        Collected
+    </a>
+<?php
+
+} elseif ($status === 'Ready' && $serving === 'Parcel') {
+?>
+    <a class="button" href="update_order_status.php?id=<?= $row['id'] ?>&action=out_for_delivery">
+        Out for Delivery
+    </a>
+<?php
+
+} elseif ($status === 'Out for delivery') {
+?>
+    <a class="button" href="update_order_status.php?id=<?= $row['id'] ?>&action=delivered">
+        Delivered
+    </a>
+<?php
+
+} else {
+    echo "—";
+}
+?>
+    </td>
+</tr>
+<?php } ?>
+
+</table>
+
+<br>
+<a href="../dashboard/vendor.php" class="back">🏠 Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

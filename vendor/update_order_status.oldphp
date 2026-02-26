@@ -1,0 +1,86 @@
+<?php
+session_start();
+require_once "../config/db.php";
+
+if (!isset($_SESSION['user_id']) || $_SESSION['user_type'] !== 'vendor') {
+    header("Location: ../index.php");
+    exit;
+}
+
+if (!isset($_GET['id'], $_GET['action'], $_GET['meal'])) {
+    die("Invalid request");
+}
+
+$order_id = (int)$_GET['id'];
+$action   = $_GET['action'];
+$meal     = $_GET['meal'];
+
+/* =========================
+   IMPORTANT: UPDATE ONLY BY PRIMARY KEY ID
+========================= */
+
+switch ($action) {
+
+    case 'ready':
+        $sql = "
+            UPDATE employee_orders 
+            SET status='Ready',
+                ready_at = NOW()
+            WHERE id = ?
+        ";
+        break;
+
+    case 'collected':
+        $sql = "
+            UPDATE employee_orders 
+            SET status='Collected',
+                collected_at = NOW()
+            WHERE id = ?
+        ";
+        break;
+
+    case 'out_for_delivery':
+        $sql = "
+            UPDATE employee_orders 
+            SET status='Out for delivery'
+            WHERE id = ?
+        ";
+        break;
+
+    case 'delivered':
+        $sql = "
+            UPDATE employee_orders 
+            SET status='Delivered',
+                delivered_at = NOW()
+            WHERE id = ?
+        ";
+        break;
+
+    case 'completed':
+        $sql = "
+            UPDATE employee_orders 
+            SET status='Completed'
+            WHERE id = ?
+        ";
+        break;
+
+    default:
+        die("Invalid action");
+}
+
+/* Prepare safely */
+$stmt = $conn->prepare($sql);
+
+if (!$stmt) {
+    die("Prepare Error: " . $conn->error);
+}
+
+$stmt->bind_param("i", $order_id);
+
+if (!$stmt->execute()) {
+    die("Execute Error: " . $stmt->error);
+}
+
+/* Redirect back ONLY to same meal page */
+header("Location: manage_today_orders.php?meal=" . urlencode($meal));
+exit;
